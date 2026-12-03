@@ -40,10 +40,11 @@ export class PaymentEngagementDetailsDto {
   billingStartDate?: Date;
 
   @ApiPropertyOptional({
-    description: 'Assignment duration in months',
-    example: 3,
+    description:
+      'Assignment duration in weeks (decimal, up to 2 places). Derived from legacy months as months * 52 / 12 when the engagements API has not yet provided weeks.',
+    example: 12.4,
   })
-  durationMonths?: number;
+  durationWeeks?: number;
 
   @ApiPropertyOptional({
     description: 'Assignment hourly rate in USD',
