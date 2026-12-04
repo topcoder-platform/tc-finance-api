@@ -15,5 +15,8 @@
   "branch": "dev",
   "images": {
     "finance-api-v6": "finance-api-v6"
+  },
+  "imageUsers": {
+    "finance-api-v6": "node"
   }
 }
