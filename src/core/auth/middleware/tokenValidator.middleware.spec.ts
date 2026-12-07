@@ -73,8 +73,8 @@ describe('Finance shared JWT configuration', () => {
   it('accepts the browser custom-domain issuer and shared browser audience', async () => {
     const token = jwt.sign(
       {
-        sub: 'user',
         emailVerified: true,
+        sub: 'user',
         userId: '42',
         email: 'test@example.test',
       },

@@ -1,7 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Node 24 LTS with the existing Prisma 6 client contract.
-ARG NODE_IMAGE=node:24.22.2-alpine3.24@sha256:8a32c8cf649a49915a66e81e7a609223c708d0adabf288ee3f4077d765542f85
+ARG NODE_IMAGE=node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
 
 FROM ${NODE_IMAGE} AS builder
 
@@ -22,7 +21,7 @@ RUN pnpm prune --prod
 # unrelated container definitions.
 RUN find node_modules -type f -name 'Dockerfile*' -delete
 
-FROM ${NODE_IMAGE} AS runtime
+FROM alpine:3.24 AS runtime
 
 ARG SEED_DATA_ARG=""
 
@@ -32,29 +31,22 @@ ENV NODE_ENV=production \
 
 WORKDIR /app
 
-# The runtime invokes Node and the local Prisma executable directly. Remove the
-# bundled package managers, their vulnerable dependency trees, and build headers.
 RUN apk upgrade --no-cache \
-    && rm -rf \
-      /opt/yarn-v1.22.22 \
-      /usr/local/include/node \
-      /usr/local/lib/node_modules/corepack \
-      /usr/local/lib/node_modules/npm \
-    && rm -f \
-      /usr/local/bin/corepack \
-      /usr/local/bin/npm \
-      /usr/local/bin/npx \
-      /usr/local/bin/pnpm \
-      /usr/local/bin/pnpx \
-      /usr/local/bin/yarn \
-      /usr/local/bin/yarnpkg
+    && apk add --no-cache ca-certificates 'nodejs-current~26.13.1' 'zlib>=1.4-r0' 'libcrypto3>=3.5.9-r1' 'libssl3>=3.5.9-r1' \
+    && addgroup -S -g 1000 node \
+    && adduser -S -D -u 1000 -G node node
 
 COPY --from=builder --chown=node:node /app/node_modules ./node_modules
 COPY --from=builder --chown=node:node /app/dist ./dist
 COPY --from=builder --chown=node:node /app/prisma ./prisma
+COPY --from=builder --chown=node:node /app/prisma.config.ts ./prisma.config.ts
 COPY --from=builder --chown=node:node /app/package.json ./package.json
 COPY --from=builder --chown=node:node /app/appStartUp.sh ./appStartUp.sh
 RUN chmod 0555 ./appStartUp.sh
+
+# Public RDS roots for verified PostgreSQL connections.
+ADD --checksum=sha256:b1711d12bae51838581281e23b6cb97b1074016873b4dafc80ed14002462dd77 --chmod=0444 \
+    https://truststore.pki.rds.amazonaws.com/us-east-1/us-east-1-bundle.pem /etc/ssl/certs/rds-us-east-1.pem
 
 USER node
 
