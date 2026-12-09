@@ -3,7 +3,8 @@ packages:
 blockExoticSubdeps: false
 autoInstallPeers: true
 overrides:
-  cross-spawn@^7: 7.1.0
+  terser@^5: 5.51.4
+  cross-spawn@^7: 7.1.2
   brace-expansion@^1: 1.1.21
   fast-uri@^3: 3.1.9
   file-type@>=13.0.0 <21.3.2: 21.3.2
@@ -16,8 +17,8 @@ overrides:
   brace-expansion@^2: 2.1.7
   brace-expansion@>=3: 5.0.12
   minimatch@<9: file:tools/minimatch-compat
-  minimatch@>=9: 11.0.3
-  glob@>=9: 14.0.3
+  minimatch@>=9: 11.0.10
+  glob@>=9: 14.0.7
   body-parser@^2: 2.4.0
   proxy-addr: 2.0.8
   '@xhmikosr/decompress@^10': 10.2.2
@@ -30,7 +31,7 @@ overrides:
   browserslist: 4.28.8
   axios@<1: 0.34.0
   axios@>=1: 1.21.0
-  tc-core-library-js: https://codeload.github.com/topcoder-platform/tc-core-library-js/tar.gz/c2df92b2227089909ab6e229df0ec6b658bb431a
+  tc-core-library-js: https://codeload.github.com/topcoder-platform/tc-core-library-js/tar.gz/c7c8fab502b7152dd06b1ce46cdb703e0e13b357
   deepmerge-ts: 8.0.0
   defu: 6.1.7
   effect@^3: 3.22.1

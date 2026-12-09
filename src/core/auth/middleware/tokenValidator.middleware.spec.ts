@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax -- Test fixtures set the shared verifier's process-level legacy policy. */
 import { UnauthorizedException } from '@nestjs/common';
 import { generateKeyPairSync } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -33,13 +34,26 @@ const { JwksClient } = sharedRequire('jwks-rsa') as {
 };
 
 describe('Finance shared JWT configuration', () => {
+  const previousLegacy = process.env.LEGACY_HS256_ISSUERS;
+  const previousDeadline = process.env.LEGACY_HS256_ACCEPT_UNTIL;
   beforeEach(() => {
+    process.env.LEGACY_HS256_ISSUERS = 'https://legacy.example.test';
+    process.env.LEGACY_HS256_ACCEPT_UNTIL = new Date(
+      Date.now() + 3_600_000,
+    ).toISOString();
     jest.spyOn(JwksClient.prototype, 'getSigningKey').mockResolvedValue({
       getPublicKey: () =>
         publicKey.export({ type: 'spki', format: 'pem' }).toString(),
     });
   });
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => {
+    jest.restoreAllMocks();
+    if (previousLegacy === undefined) delete process.env.LEGACY_HS256_ISSUERS;
+    else process.env.LEGACY_HS256_ISSUERS = previousLegacy;
+    if (previousDeadline === undefined)
+      delete process.env.LEGACY_HS256_ACCEPT_UNTIL;
+    else process.env.LEGACY_HS256_ACCEPT_UNTIL = previousDeadline;
+  });
 
   /** Runs a real JWT through Finance middleware without external user/database lookups.
    * @param token Signed JWT. @returns Request populated by middleware; rejects for invalid authentication.

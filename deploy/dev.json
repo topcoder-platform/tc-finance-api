@@ -15,5 +15,13 @@
   "branch": "dev",
   "images": {
     "finance-api-v6": "finance-api-v6"
+  },
+  "imageUsers": {
+    "finance-api-v6": "node"
+  },
+  "devJwtParameters": {
+    "finance-api-v6": [
+      "/config/common/global-appvar/JWT_ISSUER_POLICIES"
+    ]
   }
 }
