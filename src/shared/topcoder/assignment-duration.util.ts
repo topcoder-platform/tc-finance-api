@@ -15,11 +15,16 @@ function toFiniteNumber(value: unknown): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
+/** Rounds a duration in weeks to 2 decimals, the precision engagements-api stores. */
+function roundWeeks(weeks: number): number {
+  return Math.round(weeks * 100) / 100;
+}
+
 /**
  * Resolves an assignment duration in weeks from an engagements API payload.
  * Prefers `durationWeeks`; falls back to legacy `durationMonths` converted as
- * round(months * 52 / 12, 2) so finance works before and after the
- * engagements-api weeks rollout.
+ * months * 52 / 12 so finance works before and after the engagements-api weeks
+ * rollout. Either way the result is rounded to 2 decimals.
  *
  * @param source assignment payload carrying `durationWeeks` and/or `durationMonths`.
  * @returns duration in weeks (up to 2 decimals), or undefined when unavailable.
@@ -30,11 +35,11 @@ export function resolveAssignmentDurationWeeks(source?: {
 }): number | undefined {
   const weeks = toFiniteNumber(source?.durationWeeks);
   if (weeks !== undefined) {
-    return weeks;
+    return roundWeeks(weeks);
   }
   const months = toFiniteNumber(source?.durationMonths);
   if (months === undefined) {
     return undefined;
   }
-  return Math.round(months * WEEKS_PER_MONTH * 100) / 100;
+  return roundWeeks(months * WEEKS_PER_MONTH);
 }

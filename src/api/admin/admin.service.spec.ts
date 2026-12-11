@@ -311,6 +311,31 @@ describe('AdminService', () => {
     expect(result.data?.engagementDetails?.durationWeeks).toBe(10.5);
   });
 
+  it('rounds durationWeeks to 2 decimals', async () => {
+    prisma.winnings.findFirst.mockResolvedValue({
+      winning_id: 'winning-1',
+      category: 'ENGAGEMENT_PAYMENT',
+      created_by: '654321',
+      external_id: 'assignment-1',
+      attributes: {},
+    });
+    topcoderEngagementsService.getAssignmentContextById.mockResolvedValue({
+      assignmentId: 'assignment-1',
+      engagementId: 'engagement-1',
+      engagementTitle: 'Senior Frontend Engineer',
+      projectId: 'project-1',
+      durationWeeks: 12.3456,
+    });
+
+    const result = await service.getWinningPaymentDetails(
+      'winning-1',
+      '123456',
+      ['Payment Admin'],
+    );
+
+    expect(result.data?.engagementDetails?.durationWeeks).toBe(12.35);
+  });
+
   it('converts legacy durationMonths from the engagement lookup fallback', async () => {
     prisma.winnings.findFirst.mockResolvedValue({
       winning_id: 'winning-1',
