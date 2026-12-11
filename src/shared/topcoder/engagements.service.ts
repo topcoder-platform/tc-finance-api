@@ -10,7 +10,12 @@ export interface TopcoderAssignmentContext {
   agreementRate?: string | null;
   assignmentId: string;
   billingAccountId?: number | string | null;
-  durationMonths?: number | null;
+  durationWeeks?: number | string | null;
+  /**
+   * Legacy integer-month duration. Kept only as a fallback while
+   * engagements-api rolls out `durationWeeks`.
+   */
+  durationMonths?: number | string | null;
   endDate?: string | null;
   engagementId: string;
   engagementTitle: string;
@@ -29,6 +34,11 @@ export interface TopcoderAssignmentContext {
 
 export interface TopcoderEngagementAssignment {
   agreementRate?: string | null;
+  durationWeeks?: number | string | null;
+  /**
+   * Legacy integer-month duration. Kept only as a fallback while
+   * engagements-api rolls out `durationWeeks`.
+   */
   durationMonths?: number | string | null;
   endDate?: string | null;
   engagementId?: string | number | null;

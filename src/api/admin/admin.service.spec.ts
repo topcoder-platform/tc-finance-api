@@ -168,7 +168,7 @@ describe('AdminService', () => {
       ratePerHour: '2.99',
       standardHoursPerWeek: 11,
       startDate: '2026-05-23T12:00:00.000Z',
-      durationMonths: 2,
+      durationWeeks: 8.6,
     });
     prisma.audit.findMany.mockResolvedValue([
       {
@@ -214,7 +214,7 @@ describe('AdminService', () => {
       ratePerHour: '75.50',
       standardHoursPerWeek: 40,
       startDate: '2026-02-12T00:00:00.000Z',
-      durationMonths: 3,
+      durationWeeks: 12.4,
     });
 
     const result = await service.getWinningPaymentDetails(
@@ -238,7 +238,7 @@ describe('AdminService', () => {
       engagementDetails: {
         assignmentId: 'assignment-1',
         billingStartDate: new Date('2026-02-12T00:00:00.000Z'),
-        durationMonths: 3,
+        durationWeeks: 12.4,
         engagementId: 'engagement-1',
         engagementTitle: 'Senior Frontend Engineer',
         otherRemarks: 'Complete onboarding within the first week.',
@@ -256,6 +256,118 @@ describe('AdminService', () => {
         remarks: 'Completed sprint support and bug triage.',
       },
     });
+  });
+
+  it('converts legacy durationMonths to durationWeeks when weeks are absent', async () => {
+    prisma.winnings.findFirst.mockResolvedValue({
+      winning_id: 'winning-1',
+      category: 'ENGAGEMENT_PAYMENT',
+      created_by: '654321',
+      external_id: 'assignment-1',
+      attributes: {},
+    });
+    topcoderEngagementsService.getAssignmentContextById.mockResolvedValue({
+      assignmentId: 'assignment-1',
+      engagementId: 'engagement-1',
+      engagementTitle: 'Senior Frontend Engineer',
+      projectId: 'project-1',
+      standardHoursPerWeek: 40,
+      durationMonths: 2,
+    });
+
+    const result = await service.getWinningPaymentDetails(
+      'winning-1',
+      '123456',
+      ['Payment Admin'],
+    );
+
+    expect(result.data?.engagementDetails?.durationWeeks).toBe(8.67);
+    expect(result.data?.engagementDetails).not.toHaveProperty('durationMonths');
+  });
+
+  it('prefers durationWeeks over legacy durationMonths when both are present', async () => {
+    prisma.winnings.findFirst.mockResolvedValue({
+      winning_id: 'winning-1',
+      category: 'ENGAGEMENT_PAYMENT',
+      created_by: '654321',
+      external_id: 'assignment-1',
+      attributes: {},
+    });
+    topcoderEngagementsService.getAssignmentContextById.mockResolvedValue({
+      assignmentId: 'assignment-1',
+      engagementId: 'engagement-1',
+      engagementTitle: 'Senior Frontend Engineer',
+      projectId: 'project-1',
+      durationWeeks: 10.5,
+      durationMonths: 3,
+    });
+
+    const result = await service.getWinningPaymentDetails(
+      'winning-1',
+      '123456',
+      ['Payment Admin'],
+    );
+
+    expect(result.data?.engagementDetails?.durationWeeks).toBe(10.5);
+  });
+
+  it('rounds durationWeeks to 2 decimals', async () => {
+    prisma.winnings.findFirst.mockResolvedValue({
+      winning_id: 'winning-1',
+      category: 'ENGAGEMENT_PAYMENT',
+      created_by: '654321',
+      external_id: 'assignment-1',
+      attributes: {},
+    });
+    topcoderEngagementsService.getAssignmentContextById.mockResolvedValue({
+      assignmentId: 'assignment-1',
+      engagementId: 'engagement-1',
+      engagementTitle: 'Senior Frontend Engineer',
+      projectId: 'project-1',
+      durationWeeks: 12.3456,
+    });
+
+    const result = await service.getWinningPaymentDetails(
+      'winning-1',
+      '123456',
+      ['Payment Admin'],
+    );
+
+    expect(result.data?.engagementDetails?.durationWeeks).toBe(12.35);
+  });
+
+  it('converts legacy durationMonths from the engagement lookup fallback', async () => {
+    prisma.winnings.findFirst.mockResolvedValue({
+      winning_id: 'winning-1',
+      winner_id: '123456',
+      category: 'ENGAGEMENT_PAYMENT',
+      created_by: '654321',
+      external_id: 'engagement-1',
+      attributes: {},
+    });
+    topcoderEngagementsService.getAssignmentContextById.mockRejectedValue(
+      new Error('assignment not found'),
+    );
+    topcoderEngagementsService.getEngagementById.mockResolvedValue({
+      assignments: [
+        {
+          durationMonths: '6',
+          id: 'assignment-1',
+          memberId: '123456',
+        },
+      ],
+      id: 'engagement-1',
+      projectId: 'project-1',
+      title: 'Senior Frontend Engineer',
+    });
+
+    const result = await service.getWinningPaymentDetails(
+      'winning-1',
+      '123456',
+      ['Payment Admin'],
+    );
+
+    expect(result.data?.engagementDetails?.durationWeeks).toBe(26);
   });
 
   it('returns only work-log data when engagement context lookup fails', async () => {
@@ -306,7 +418,7 @@ describe('AdminService', () => {
     topcoderEngagementsService.getEngagementById.mockResolvedValue({
       assignments: [
         {
-          durationMonths: 6,
+          durationWeeks: '26.5',
           id: 'assignment-1',
           memberId: '123456',
           otherRemarks: 'Working EST overlap.',
@@ -337,7 +449,7 @@ describe('AdminService', () => {
       engagementDetails: {
         assignmentId: 'assignment-1',
         billingStartDate: new Date('2026-01-15T00:00:00.000Z'),
-        durationMonths: 6,
+        durationWeeks: 26.5,
         engagementId: 'engagement-1',
         engagementTitle: 'Senior Frontend Engineer',
         otherRemarks: 'Working EST overlap.',

@@ -28,6 +28,7 @@ import {
   TopcoderEngagementDetails,
   TopcoderEngagementsService,
 } from '../../shared/topcoder/engagements.service';
+import { resolveAssignmentDurationWeeks } from '../../shared/topcoder/assignment-duration.util';
 import { TopcoderMembersService } from '../../shared/topcoder/members.service';
 import {
   TopcoderChallengeInfo,
@@ -255,11 +256,7 @@ export class AdminService {
     assignment?: TopcoderEngagementAssignment,
     assignmentId?: string,
   ): WinningPaymentDetailsDto['engagementDetails'] {
-    const durationMonths =
-      assignment?.durationMonths !== undefined &&
-      assignment.durationMonths !== null
-        ? Number(assignment.durationMonths)
-        : undefined;
+    const durationWeeks = resolveAssignmentDurationWeeks(assignment);
     const standardHoursPerWeek =
       assignment?.standardHoursPerWeek !== undefined &&
       assignment.standardHoursPerWeek !== null
@@ -295,9 +292,7 @@ export class AdminService {
       billingStartDate: assignment?.startDate
         ? new Date(assignment.startDate)
         : undefined,
-      durationMonths: Number.isFinite(durationMonths)
-        ? durationMonths
-        : undefined,
+      durationWeeks,
       ratePerHour: assignment?.ratePerHour?.trim() ?? undefined,
       paymentCycle: (assignment?.paymentCycle?.trim() ||
         'WEEKLY') as PaymentCycle,
@@ -1340,7 +1335,7 @@ export class AdminService {
           billingStartDate: assignmentContext.startDate
             ? new Date(assignmentContext.startDate)
             : undefined,
-          durationMonths: assignmentContext.durationMonths ?? undefined,
+          durationWeeks: resolveAssignmentDurationWeeks(assignmentContext),
           ratePerHour: assignmentContext.ratePerHour ?? undefined,
           paymentCycle: (assignmentContext.paymentCycle ??
             'WEEKLY') as PaymentCycle,
